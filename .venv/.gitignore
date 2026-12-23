@@ -5,10 +5,12 @@ venv/
 env/
 __pycache__/
 
-plot_test_params
-data
-best
-plot
-model
+plot_test_params/
+data/
+best/
+plot/
+model/
 
 return_median.py
+
+app.log
