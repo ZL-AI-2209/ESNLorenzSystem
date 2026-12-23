@@ -1,0 +1,20 @@
+# Виртуальные окружения
+venv/
+.venv/
+env/
+
+# Кэш Python
+__pycache__/
+
+*.png
+
+# Файлы данных и логи
+TestData.npy
+ValidationData.npy
+app.log
+
+# Отдельные скрипты
+return_median.py
+
+
+
