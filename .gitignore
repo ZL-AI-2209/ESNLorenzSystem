@@ -1,15 +1,15 @@
-# Виртуальные окружения
+
 venv/
 .venv/
 env/
 
-# Кэш Python
+
 __pycache__/
 .github/
 
 *.png
 
-# Файлы данных и логи
+
 TestData.npy
 ValidationData.npy
 app.log
