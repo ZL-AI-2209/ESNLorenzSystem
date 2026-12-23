@@ -5,6 +5,7 @@ env/
 
 # Кэш Python
 __pycache__/
+.github/
 
 *.png
 
@@ -12,8 +13,9 @@ __pycache__/
 TestData.npy
 ValidationData.npy
 app.log
+test.log
 
-# Отдельные скрипты
+
 return_median.py
 
 
