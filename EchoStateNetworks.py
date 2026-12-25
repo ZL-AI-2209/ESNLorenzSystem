@@ -95,7 +95,7 @@ class EchoStateNetworks:
     def train(self, data):
         self._init_W_res()
         
-        data = sliding_window_view (data, window_shape = self.n_lags * self.lag_offset + 1)[:, ::self.lag_offset]
+        data = sliding_window_view (data, window_shape = self.n_lags * self.lag_offset + 1)[:, ::self.lag_offset][:, ::-1]
         
         harvesting_data = data[:self.warmup_len, :]
         train_data = data[self.warmup_len:, :]
@@ -161,12 +161,12 @@ class EchoStateNetworks:
             "p_pred": p_pred
         }
     
-    def _calculation_global_metrics (g_NRMSE, g_wDist, g_PSD, w_MSE = 1.5, w_dist = 0.66, w_PSD = 2.99):
+    def _calculation_global_metrics (self, g_NRMSE, g_wDist, g_PSD, w_MSE = 1.5, w_dist = 0.66, w_PSD = 2.99):
         
         return 0.4 * g_NRMSE / (g_NRMSE + w_MSE) + 0.35 * g_wDist / (g_wDist + w_dist) + 0.25 * g_PSD / (g_PSD + w_PSD)
                           
     def training_and_evaluate(self, data_samples, data_train):
-        n = len(data_samples)
+        n = self.number_samples
         w = self.number_generation_weigth
         L = self.n_lags * self.lag_offset
         horizon_start = self.warmup_len + L
@@ -184,7 +184,7 @@ class EchoStateNetworks:
 
             for i, sample in enumerate(tqdm(data_samples[:self.number_samples], desc=f"Evaluating (Gen {number_generation + 1}/{w})")):
                 harvesting = sample[:horizon_start]
-                harvesting = sliding_window_view(harvesting, window_shape=L + 1)[:, ::self.lag_offset]
+                harvesting = sliding_window_view(harvesting, window_shape=L + 1)[:, ::self.lag_offset][:, ::-1]
                 self._harvesting_states(harvesting)
 
                 original_data = sample[horizon_start:]
@@ -206,7 +206,7 @@ class EchoStateNetworks:
                 self.predict[number_generation, i] = predict
 
         warmup_expanded = np.broadcast_to(
-            data_samples[None, :, :horizon_start], (w, n, horizon_start)
+            data_samples[:self.number_samples, :horizon_start], (w, n, horizon_start)
         )
         forecast_predict = np.concatenate([warmup_expanded, self.predict], axis=2)
 
@@ -256,7 +256,7 @@ class EchoStateNetworks:
         }
 
         full_metrics = {
-            "global": global_metric,
+            "global": np.mean (global_metric, axis = 0),
             "NRMSE": NRMSE_mean,
             "wasserstein_dist": wass_mean,
             "VPT": VPT_mean,

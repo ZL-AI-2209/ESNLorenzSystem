@@ -47,7 +47,7 @@ class Experiment:
         self.plot_dir.mkdir(parents=True, exist_ok=True)
         self.best_plot_dir.mkdir(parents=True, exist_ok=True)
         
-
+        self.number_samples = params.numberSamplesTest
         self.step = params.timestep
         self.warmup_len = int(round(params.timeWarmup / self.step))
         self.path_data = Path(params.pathSaveData)
@@ -55,7 +55,6 @@ class Experiment:
         self.data_train = np.load(self.path_data / "ValidationData.npy")
         self.data_test = np.load(self.path_data / "TestData.npy")
 
-        self.number_samples = params.numberSamples
         self.number_samples_best = params.number_samples_best
         self.number_samples_worst = params.number_samples_worst
 
@@ -169,19 +168,12 @@ class Experiment:
         self.best_pred_series = predictions[0]
         self.best_original_series = originals[0]
 
-        mean_global_metric = np.mean(global_metric, axis=0) if global_metric.ndim == 2 else global_metric
-        mean_NRMSE = np.mean(NRMSE, axis=0) if NRMSE.ndim == 2 else NRMSE
-        mean_W_dist = np.mean(W_dist, axis=0) if W_dist.ndim == 2 else W_dist
-        mean_VPT = np.mean(VPT, axis=0) if VPT.ndim == 2 else VPT
-        mean_PSD_log = np.mean(PSD_log, axis=0) if PSD_log.ndim == 2 else PSD_log
-        mean_PSD_l2 = np.mean(PSD_l2, axis=0) if PSD_l2.ndim == 2 else PSD_l2
-
-        med_global = float(np.median(mean_global_metric))
-        med_NRMSE = float(np.median(mean_NRMSE))
-        med_W_dist = float(np.median(mean_W_dist))
-        med_VPT = float(np.median(mean_VPT))
-        med_PSD_log = float(np.median(mean_PSD_log))
-        med_PSD_l2 = float(np.median(mean_PSD_l2))
+        med_global = float(np.median(global_metric))
+        med_NRMSE = float(np.median(NRMSE))
+        med_W_dist = float(np.median(W_dist))
+        med_VPT = float(np.median(VPT))
+        med_PSD_log = float(np.median(PSD_log))
+        med_PSD_l2 = float(np.median(PSD_l2))
 
         logger.warning(
             "Test value: Final global metric = %f, NRMSE = %f, W_dist = %f, VPT = %f, PSD_log = %f, PSD_l2 = %f",
@@ -191,12 +183,12 @@ class Experiment:
         data_full_samples = np.column_stack((
             np.full(self.number_samples, trial.number),
             np.arange(self.number_samples),
-            mean_global_metric,
-            mean_W_dist,
-            mean_NRMSE,
-            mean_VPT,
-            mean_PSD_log,
-            mean_PSD_l2
+            global_metric,
+            W_dist,
+            NRMSE,
+            VPT,
+            PSD_log,
+            PSD_l2
         ))
 
         self.save_experiment_samples(data_full_samples)
@@ -216,7 +208,7 @@ class Experiment:
             step=self.step,
         )
 
-        return float(0.7 * med_global + 0.3 * np.quantile(mean_global_metric, q=0.75))
+        return float(0.7 * med_global + 0.3 * np.quantile(global_metric, q=0.75))
 
     def callback(self, study, trial):
         logger.warning(
